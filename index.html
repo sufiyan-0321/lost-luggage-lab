@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Lost Luggage Lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#f5f8fc;--surface:#fff;--ink:#0b1f3a;--muted:#55667f;--line:#d9e3f0;--blue:#0057ff;--amber:#e08700;--green:#12a150;--red:#d62839;--soft:#e8f0ff;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07111f;--surface:#0f2038;--ink:#eaf1fb;--muted:#9fb1c9;--line:#22385a;--blue:#5b9bff;--amber:#ffb340;--green:#3ddc84;--red:#ff6b78;--soft:#13294a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#07111f;--surface:#0f2038;--ink:#eaf1fb;--muted:#9fb1c9;--line:#22385a;--blue:#5b9bff;--amber:#ffb340;--green:#3ddc84;--red:#ff6b78;--soft:#13294a;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 Manrope,system-ui,sans-serif}
+h1,h2,h3{line-height:1.12;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(1.9rem,4.5vw,2.8rem);font-weight:800;margin-bottom:.5rem}
+h3{font-size:1.1rem;font-weight:700;margin-bottom:.3rem}
+p{margin:.3rem 0 .9rem;max-width:62ch}
+.slide{min-height:100svh;display:flex;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 22px calc(env(safe-area-inset-bottom,0px) + 96px)}
+.in{max-width:1000px;width:100%;margin:0 auto}
+.kicker{font-weight:800;color:var(--blue);font-size:1rem;margin-bottom:.5rem}
+.lead{font-size:1.2rem;color:var(--muted)}
+.hero{background:#0b1f3a;color:#fff}
+.hero h1{font-size:clamp(2.8rem,9vw,5.6rem);font-weight:800}
+.hero .lead{color:#b8c8e0;max-width:40ch}
+.hero .kicker{color:#7fb0ff}
+.route{width:100%;max-width:720px;margin-top:26px}
+.route path.d{fill:none;stroke:#7fb0ff;stroke-width:3;stroke-dasharray:7 9;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-32}}
+.route text{fill:#b8c8e0;font:700 13px Manrope,sans-serif}
+.route .q{fill:#ffb340;font:800 24px Manrope,sans-serif;animation:pop 1.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pop{50%{transform:scale(1.25)}}
+.hint{color:#8aa3c7;font-size:.95rem;margin-top:14px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:1rem 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--blue)}
+.card p{margin:0;font-size:.98rem;color:var(--muted)}
+.big{font-size:2.6rem;font-weight:800;color:var(--blue);line-height:1}
+.tick{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-bottom:8px}
+.say{background:var(--soft);border-left:5px solid var(--blue);border-radius:0 12px 12px 0;padding:12px 18px;margin:1rem 0}
+.say p{margin:0}
+.note{display:none;border:2px dashed var(--amber);border-radius:12px;padding:12px 16px;margin-top:18px;color:var(--ink);background:var(--surface)}
+.note p{margin:0;max-width:none;font-size:.97rem}
+.note b{color:var(--amber)}
+body.notes .note{display:block}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);margin:26px 0 8px;position:relative}
+.tl::before{content:"";position:absolute;left:10%;right:10%;top:16px;height:4px;background:var(--line)}
+.st{text-align:center;position:relative;font-size:.85rem;font-weight:700;color:var(--muted);padding:0 4px}
+.st i{display:block;width:34px;height:34px;border-radius:50%;margin:0 auto 8px;background:var(--surface);border:4px solid var(--line);transition:.25s}
+.st.past i{border-color:var(--blue)}
+.st.claim i{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 6px var(--soft)}
+.st.claim{color:var(--ink)}
+.st.on i{border-color:var(--green);background:var(--green);transform:scale(1.2)}
+.st.bad i{border-color:var(--red);background:var(--red);transform:scale(1.2)}
+.split{display:flex;justify-content:space-between;font-size:.85rem;font-weight:700;margin-bottom:10px}
+.split .k{color:var(--blue)}.split .f{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.chip{font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--surface);color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:6px 15px;transition:.15s}
+.chip:hover{border-color:var(--blue)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#verdict{min-height:5.4em}
+.ok{color:var(--green);font-weight:800}.no{color:var(--red);font-weight:800}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:1rem 0}
+.vs .card:first-child{border-top:6px solid var(--amber)}.vs .card:last-child{border-top:6px solid var(--blue)}
+/* cost */
+.strip{display:flex;align-items:flex-end;gap:3px;height:120px;margin:14px 0}
+.strip i{flex:1;background:var(--line);border-radius:3px 3px 0 0;transition:background .2s}
+.strip i.pick{background:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:12px}
+.nums .card{text-align:center}
+.nums .big{font-size:2rem}
+.dark{background:#0b1f3a;color:#fff;border-radius:14px;padding:20px 24px}
+.dark p{margin:0;max-width:none}
+.small{font-size:.88rem;color:var(--muted)}
+.case{display:grid;grid-template-columns:44px 1fr 150px;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;transition:border-color .3s,box-shadow .3s}
+.case.run{cursor:pointer}
+.case .id{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:800}
+.case small{display:block;color:var(--muted);font-size:.85rem}
+.case .mt{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;visibility:hidden}
+.case .mt i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--red));transition:width 1s}
+.case .rk{visibility:hidden;font-weight:800;font-size:.9rem;margin-top:2px}
+.case.shown .mt,.case.shown .rk{visibility:visible}
+.case.top{border-color:var(--blue);box-shadow:0 0 0 3px var(--soft)}
+.case.top .rk{color:var(--blue)}
+.case.sel{background:var(--soft)}
+#demoInfo{margin-top:10px;min-height:5em}
+@media (max-width:700px){.case{grid-template-columns:40px 1fr}.case .meter{grid-column:1/-1}}
+.wrap2{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+table.t{border-collapse:collapse;width:100%;min-width:760px;font-size:.86rem}
+table.t th,table.t td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t th{background:var(--soft);font-weight:700}
+table.t tbody tr{cursor:pointer}
+table.t tr.top td{background:var(--soft)}
+table.t tr.sel td{outline:0;box-shadow:inset 0 0 0 9999px rgba(0,87,255,.12)}
+.lost{color:var(--red);font-weight:800}.found{color:var(--green);font-weight:800}
+pre.con{background:#0b1f3a;color:#cfe3ff;border-radius:12px;padding:14px 16px;font:.84rem/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;min-height:7em;white-space:pre-wrap;margin:12px 0}
+select.chip{padding:6px 12px}
+/* controls */
+.bar{position:fixed;left:0;top:0;height:5px;background:var(--blue);width:0;z-index:20;margin-top:env(safe-area-inset-top,0px);transition:width .2s}
+.ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:6px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 8px 28px rgba(0,0,0,.2);z-index:20}
+.ctl button{font:inherit;font-weight:700;font-size:.9rem;border:0;background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer}
+.ctl button:hover{background:var(--soft)}
+.ctl button[aria-pressed="true"]{background:var(--amber);color:#fff}
+.ctl .go{background:var(--blue);color:#fff}
+.ctl span{font-weight:700;font-size:.85rem;color:var(--muted);min-width:3.4em;text-align:center}
+@media (max-width:700px){.vs{grid-template-columns:1fr}.st{font-size:.72rem}.ctl button{padding:8px 10px}}
+@media (prefers-reduced-motion:reduce){.route path.d,.route .q{animation:none}html{scroll-behavior:auto}.card,.st i,.strip i,.bar{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+
+<section class="slide hero"><div class="in">
+<div class="kicker">AeroTrace · Data Science Project</div>
+<h1>The Lost Luggage Lab</h1>
+<p class="lead">Can we predict which lost bags will be found within 48 hours, and help the team check the right ones first?</p>
+<svg class="route" viewBox="0 0 640 150" role="img" aria-label="A bag travelling from departure through a connection to arrival">
+<path class="d" d="M30 110 C140 10 260 10 330 80 S520 130 590 50"/>
+<circle cx="30" cy="110" r="9" fill="#7fb0ff"/><circle cx="330" cy="80" r="9" fill="#7fb0ff"/><circle cx="590" cy="50" r="9" fill="#ffb340"/>
+<text x="6" y="140">Departure</text><text x="286" y="112">Connection</text><text x="548" y="28">Arrival</text>
+<text class="q" x="560" y="90">?</text>
+</svg>
+<div class="hint">Use the buttons below, or press the right arrow key.</div>
+<div class="note"><p><b>Bolne ke liye:</b> "Namaste. Ye humara project hai. Airport mein bag kho jaate hain. Hum data se andaza lagate hain ki kaun sa bag 48 ghante mein mil jayega, taaki team sahi bags par pehle kaam kare."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">The problem</div>
+<h2>Too many lost bags, too few people</h2>
+<p class="lead">Thousands of passengers file claims. The recovery team cannot work on all of them at once.</p>
+<div class="grid">
+<div class="card"><h3>The question</h3><p>Which cases should the team investigate first, and why?</p></div>
+<div class="card"><h3>The model</h3><p>Predicts if a bag is found in 48 hours, using only facts known when the claim is filed.</p></div>
+<div class="card"><h3>The result</h3><p>A daily list of the riskiest cases that matches what the team can handle.</p></div>
+</div>
+<div class="say"><p><b>In one line:</b> find the bags in trouble, so help reaches them first.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Roz hazaron claims aate hain. Team chhoti hai. To humein ek tareeka chahiye jo bataye ki pehle kis bag par kaam karna hai."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">The data</div>
+<h2>25,000 claims to learn from</h2>
+<div class="grid">
+<div class="card"><div class="big">25,000</div><p>claims. Each row is one lost bag.</p></div>
+<div class="card"><div class="big">19</div><p>columns: flight, connection, scans, weather, staff and more.</p></div>
+<div class="card"><div class="big">Yes/No</div><p>what we predict: was the bag found within 48 hours?</p></div>
+</div>
+<div class="say"><p>The data has gaps and odd values, so we clean it first. BagID is only a name tag, so the model ignores it. The data is made up for learning, so we can find patterns but cannot prove causes.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Ye teaching ke liye banaya hua data hai, asli passengers ka nahi. Isliye hum pattern dekh sakte hain, par ye nahi keh sakte ki kaaran kya hai."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">Safe information</div>
+<h2>Only use what we know at claim time</h2>
+<p>If the model sees facts from after the claim, it is like seeing the exam answers: great score in the test, useless in real life. This is called <b>leakage</b>. Tap a fact to see where it sits.</p>
+<div class="split"><span class="k">Known when the claim is filed</span><span class="f">Happens later</span></div>
+<div class="tl" id="tl">
+<div class="st past" data-i="0"><i></i>Bag checked in</div>
+<div class="st past" data-i="1"><i></i>Flight and connection</div>
+<div class="st past" data-i="2"><i></i>Bag should arrive</div>
+<div class="st claim" data-i="3"><i></i>Claim filed</div>
+<div class="st" data-i="4"><i></i>Bag found or not</div>
+</div>
+<div class="chips" id="chips" role="group" aria-label="Facts to check">
+<button class="chip" type="button" data-s="1" data-ok="1" data-t="Connection time is planned before the flight. Safe to use.">Connection time</button>
+<button class="chip" type="button" data-s="1" data-ok="1" data-t="Scan gaps seen so far are already in the system. Safe, if we count only scans before the claim.">Scan gaps</button>
+<button class="chip" type="button" data-s="1" data-ok="1" data-t="Weather on the travel day is known. Safe to use.">Weather</button>
+<button class="chip" type="button" data-s="2" data-ok="1" data-t="ArrivalDelayMinutes: the flight has already landed when the claim is filed, so the delay is known. Safe.">ArrivalDelayMinutes</button>
+<button class="chip" type="button" data-s="3" data-ok="1" data-t="ClaimFiledHoursAfterArrival: known at the exact moment of filing. Safe.">ClaimFiledHoursAfterArrival</button>
+<button class="chip" type="button" data-s="2" data-ok="1" data-t="LastScanStage: safe only if it shows the last scan at claim time. If it updates later, or includes the scan that found the bag, it leaks the answer. We check this and write it down.">LastScanStage</button>
+<button class="chip" type="button" data-s="4" data-ok="0" data-t="This is the answer we want to predict. It is never used as an input.">Bag found in 48 hours</button>
+</div>
+<div class="card" id="verdict" aria-live="polite"><p>Pick a fact above.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Model ko sirf wahi baatein dikhani hain jo claim file karte waqt maloom hoti hain. Agar usse baad ki baat dikha di, to model cheating karega aur asli duniya mein fail hoga."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">The plan</div>
+<h2>Four phases</h2>
+<div class="grid">
+<div class="card"><div class="tick">1</div><h3>Check the data</h3><p>Size, missing values, repeated BagIDs, and how many bags were found. Charts for scan gaps, connection time, last scan stage and weather.</p></div>
+<div class="card"><div class="tick">2</div><h3>Build models</h3><p>Add signals like ConnectionRisk (connection under 55 minutes). Train a simple and a stronger model.</p></div>
+<div class="card"><div class="tick">3</div><h3>Test fairly</h3><p>Precision, recall, F1, ROC-AUC, PR-AUC. Check each airport and domestic vs international.</p></div>
+<div class="card"><div class="tick">4</div><h3>Make it useful</h3><p>Rank by risk, pick the top 100 a day, and work out cost and savings.</p></div>
+</div>
+<div class="say"><p><b>Ideas we test:</b> short connections, scan gaps, transfer changes, bad weather and staff workload. If two things move together, it does not mean one causes the other.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Pehle data saaf karte hain, phir model banate hain, phir usse fairly test karte hain, aur aakhir mein ek daily list banate hain."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">The models</div>
+<h2>One simple, one strong</h2>
+<div class="vs">
+<div class="card"><h3>Logistic Regression</h3><p>The simple baseline. Easy to explain to anyone.</p></div>
+<div class="card"><h3>Random Forest or HistGradientBoosting</h3><p>The stronger model. Finds more complex patterns. We test if it really beats the baseline.</p></div>
+</div>
+<div class="say"><p><b>Why not just accuracy?</b> Imagine 9 out of 10 bags are found. A model that always says "found" is 90% accurate but helps nobody. So we also use precision, recall and PR-AUC, which show how well we catch the bags that stay lost.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Pehle ek simple model, phir ek strong model, aur dono ki barabari se tulna. Sirf accuracy nahi dekhenge, kyunki wo dhokha de sakti hai."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">Live demo</div>
+<h2>See it work on 5 cases</h2>
+<p>Five claims are open today, but the team has time for only <b>3</b>. Press the button to let the model rank them, then tap a case. <span class="small">(Example data, not real results.)</span></p>
+<div id="demo"></div>
+<div class="chips"><button class="chip" type="button" id="runDemo">Run the model</button><button class="chip" type="button" id="resetDemo">Reset</button></div>
+<div class="card" id="demoInfo"><p>Press <b>Run the model</b> to start.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Maan lo aaj 5 claims khule hain aur team ke paas sirf 3 ka time hai. Model har case ko risk score deta hai. Sabse upar wale 3 par team pehle kaam karegi. Dekhiye, Case A mein chhota connection, scan gap aur kharab weather teeno hain, isliye uska risk sabse zyada hai. Ye sirf example data hai."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<style>.pr{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:12px;padding:12px 14px;margin:8px 0;animation:rise .5s both}.pr .rk{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800}.pr .pc{font-weight:800;font-size:1.3rem;color:var(--red)}.pr small{color:var(--muted);font-size:.9rem}table.s{min-width:460px}.rl{display:none}.show .rl{display:block}.ok2{color:var(--green);font-weight:800}.no2{color:var(--red);font-weight:800}.show .pr.hit{border-left-color:var(--green)}.show .pr.miss{border-left-color:var(--red)}.pchk{background:var(--soft);border-radius:12px;padding:14px 18px;margin-top:12px}.pchk p{margin:0;max-width:none}@keyframes rise{from{opacity:0;transform:translateY(12px)}}@media (prefers-reduced-motion:reduce){.pr{animation:none}}</style>
+<div class="kicker">Full practical</div>
+<h2>Whose bag do we search first?</h2>
+<p><b>Step 1:</b> choose how many bags the team can check today. <b>Step 2:</b> press <b>Run program</b>. It shows the passenger names in the order their bags should be searched. <b>Step 3:</b> press <b>Check with reality</b> to see if the program was right. <span class="small">(Synthetic data. Every passenger name is different.)</span></p>
+<div class="chips"><label for="pcap" class="small" style="align-self:center">Team can check today:</label><select id="pcap" class="chip"><option value="3">3 bags</option><option value="5" selected>5 bags</option><option value="8">8 bags</option></select><button class="chip" type="button" id="prun">Run program</button><button class="chip" type="button" id="pchk" disabled>Check with reality</button><button class="chip" type="button" id="preset">Reset</button></div>
+<div id="pout" aria-live="polite"></div>
+<pre class="con" id="pcon">&gt; Press Run program to start.</pre>
+<div class="simple say"><p><b>How to read it:</b> Risk % is the chance that the bag will not come back on its own. Higher risk means we search that bag earlier. The program does not find the bag. The team does. The program only sets the order.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Ye 20 claims hain, har passenger ka naam alag hai. Team aaj sirf 5 bags check kar sakti hai. Main Run program dabata hoon. Program har claim ko risk deta hai aur naam ke saath batata hai ki kiska bag pehle dhoondhna hai. Priority 1 matlab sabse pehle. Har naam ke neeche wajah bhi likhi hai, jaise short connection ya scan gap. Neeche reality check dikhata hai ki in 5 mein se kitne bag sach mein lost the. Ye synthetic data hai, asli passengers ke naam nahi."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<style>.cmp{margin:12px 0}.cmp .row2{display:grid;grid-template-columns:150px 1fr 44px;gap:12px;align-items:center;margin:10px 0;font-size:.95rem}.cmp .b{height:22px;background:var(--soft);border-radius:99px;overflow:hidden}.cmp .b i{display:block;height:100%;border-radius:99px;width:var(--w)}pre.cmd{background:#0b1f3a;color:#cfe3ff;border-radius:12px;padding:12px 16px;font:.9rem/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:8px 0}@media (max-width:700px){.cmp .row2{grid-template-columns:110px 1fr 40px}}</style>
+<div class="kicker">Bigger scale</div>
+<h2>Same program, 500 claims</h2>
+<p>On the last slide we checked 20 claims. Our Python program <b>baggage_demo.py</b> does the same job on <b>500 open claims</b>, where the team can check <b>100</b> today. This is its real output (synthetic data).</p>
+<h3>Bags really lost among the 100 we check</h3>
+<div class="cmp">
+<div class="row2"><span>Random picking</span><div class="b"><i style="--w:45%;background:var(--muted)"></i></div><b>45</b></div>
+<div class="row2"><span>Simple rule</span><div class="b"><i style="--w:78%;background:var(--amber)"></i></div><b>78</b></div>
+<div class="row2"><span>Our model</span><div class="b"><i style="--w:81%;background:var(--blue)"></i></div><b>81</b></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Cost for 100 checks</h3><p>100 x ₹350 = <b>₹35,000</b> a day.</p></div>
+<div class="card"><h3>Top 5 bags to search first</h3><p>1. Nandini Chauhan (AMD)<br>2. Riya Banerjee (HYD)<br>3. Payal Naidu (AMD)<br>4. Rohan Chopra (CCU)<br>5. Ananya Desai (BLR)</p></div>
+<div class="card"><h3>Honest note</h3><p>Our model beats random picking by a lot, but beats the simple rule only slightly. That is why we always compare against a simple rule.</p></div>
+</div>
+<p class="small" style="margin-top:12px">To run it yourself:</p>
+<pre class="cmd">pip install pandas numpy scikit-learn
+python baggage_demo.py</pre>
+<div class="note"><p><b>Bolne ke liye:</b> "Pichli slide mein 20 claims the. Ye wahi program hai jo 500 claims par chalta hai, aur team 100 check kar sakti hai. Dekhiye, random choose karte to lagbhag 45 lost bags milte. Simple rule se 78 mile. Humare model se 81. Matlab model random se bahut behtar hai, aur simple rule se thoda behtar. Ye synthetic data ka result hai, asli data par alag aa sakta hai. Ye top 5 passengers hain jinke bag sabse pehle dhoondhne hain."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">The daily list</div>
+<h2>Check the riskiest cases first</h2>
+<p>Every open case gets a risk score. Staff start from the top. Drag the slider to see what a bigger daily list costs.</p>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<label for="cap"><b>Cases checked per day: <span id="n">100</span></b></label>
+<input id="cap" type="range" min="20" max="300" step="10" value="100">
+<div class="nums">
+<div class="card"><div class="big" id="cost">₹35,000</div><p>daily investigation cost (₹350 per case)</p></div>
+<div class="card"><div class="big" id="be">12</div><p>bags we must save each day to cover it (₹3,000 per missed bag)</p></div>
+</div>
+<p class="small" style="margin-top:10px">The bars show the idea of a ranked list, not real results. We also compare the list with a simple rule, such as "short connection and a scan gap".</p>
+<div class="note"><p><b>Bolne ke liye:</b> "Har case ko risk score milega. Team upar se shuru karegi. 100 cases check karne ka kharcha 35,000 rupaye hai. Agar roz kam se kam 12 bag bachte hain, to ye kharcha wasool ho jata hai."</p></div>
+</div></section>
+
+<section class="slide"><div class="in">
+<div class="kicker">Wrap up</div>
+<h2>What we deliver</h2>
+<div class="grid">
+<div class="card"><h3>Notebook</h3><p>Cleaning, charts, models and metrics. Anyone can re-run it.</p></div>
+<div class="card"><h3>Model scorecard</h3><p>Simple vs strong model, with PR-AUC and the chosen cut-off.</p></div>
+<div class="card"><h3>One-page summary</h3><p>Top three insights, daily steps, costs, risks and limits.</p></div>
+<div class="card"><h3>Bonus app</h3><p>A small Streamlit page: enter claim details, see the risk.</p></div>
+</div>
+<div class="dark"><p><b>Fair use:</b> this tool only helps people decide the order of work. It must never be used to deny a passenger help or compensation.</p></div>
+<div class="note"><p><b>Bolne ke liye:</b> "Hum ye cheezein dete hain. Aur ek zaroori baat: ye tool sirf madad ke liye hai, kisi passenger ko help ya compensation dene se mana karne ke liye nahi."</p></div>
+</div></section>
+
+<div class="ctl" role="toolbar" aria-label="Presentation controls">
+<button type="button" id="notes" aria-pressed="false">Notes</button>
+<button type="button" id="theme">Dark</button>
+<button type="button" id="prev" aria-label="Previous slide">&#8592;</button>
+<span id="cnt">1 / 8</span>
+<button type="button" id="next" class="go" aria-label="Next slide">&#8594;</button>
+</div>
+
+<script>
+(function(){
+var d=document.documentElement,S=[].slice.call(document.querySelectorAll('.slide')),cur=0;
+function setCur(){
+var m=innerHeight/2,best=0;
+S.forEach(function(s,i){var r=s.getBoundingClientRect();if(r.top<=m)best=i});
+cur=best;
+document.getElementById('cnt').textContent=(cur+1)+' / '+S.length;
+var h=document.documentElement;
+document.getElementById('bar').style.width=((cur+1)/S.length*100)+'%';
+}
+function go(i){i=Math.max(0,Math.min(S.length-1,i));S[i].scrollIntoView({behavior:'smooth'})}
+addEventListener('scroll',setCur,{passive:true});setCur();
+document.getElementById('next').onclick=function(){go(cur+1)};
+document.getElementById('prev').onclick=function(){go(cur-1)};
+addEventListener('keydown',function(e){
+if(e.target.tagName==='INPUT'||e.target.tagName==='BUTTON')return;
+if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+});
+var nb=document.getElementById('notes');
+nb.onclick=function(){var on=document.body.classList.toggle('notes');nb.setAttribute('aria-pressed',on)};
+document.getElementById('theme').onclick=function(){
+var dark=d.dataset.theme?d.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+d.dataset.theme=dark?'light':'dark';this.textContent=dark?'Dark':'Light';
+};
+/* leakage timeline */
+var sts=document.querySelectorAll('.st'),chips=document.querySelectorAll('#chips .chip'),vd=document.getElementById('verdict');
+chips.forEach(function(c){c.onclick=function(){
+chips.forEach(function(x){x.setAttribute('aria-pressed','false')});
+c.setAttribute('aria-pressed','true');
+sts.forEach(function(s){s.classList.remove('on','bad')});
+var ok=c.dataset.ok==='1';
+sts[+c.dataset.s].classList.add(ok?'on':'bad');
+vd.innerHTML='<p><span class="'+(ok?'ok':'no')+'">'+(ok?'Safe to use':'Do not use')+'</span><br>'+c.dataset.t+'</p>';
+}});
+/* live demo */
+var D=[{id:'C',conn:70,gaps:0,wx:1,r:64},{id:'E',conn:null,gaps:0,wx:0,r:15},{id:'A',conn:35,gaps:2,wx:1,r:92},{id:'D',conn:90,gaps:0,wx:0,r:38},{id:'B',conn:40,gaps:1,wx:0,r:81}];
+var demo=document.getElementById('demo'),info=document.getElementById('demoInfo'),ran=false;
+function why(c){var a=[];if(c.conn!==null&&c.conn<55)a.push('short connection ('+c.conn+' min)');if(c.gaps)a.push(c.gaps+' scan gap'+(c.gaps>1?'s':''));if(c.wx)a.push('bad weather');return a.length?a.join(', '):'no warning signs'}
+function draw(list,run){
+demo.innerHTML=list.map(function(c,i){
+return '<div class="case'+(run?' run shown':'')+(run&&i<3?' top':'')+'" data-id="'+c.id+'" tabindex="0"><div class="id">'+c.id+'</div><div>Claim '+c.id+'<small>'+(c.conn===null?'Direct flight':'Connection '+c.conn+' min')+' · '+(c.gaps?c.gaps+' scan gap'+(c.gaps>1?'s':''):'No scan gaps')+' · '+(c.wx?'Bad weather':'Normal weather')+'</small></div><div class="meter"><div class="mt"><i data-w="'+c.r+'"></i></div><div class="rk">'+c.r+'% risk'+(run&&i<3?' · Check today':'')+'</div></div></div>'}).join('');
+if(run)requestAnimationFrame(function(){requestAnimationFrame(function(){demo.querySelectorAll('.mt i').forEach(function(b){b.style.width=b.dataset.w+'%'})})});
+}
+function pick(el){
+if(!ran)return;
+demo.querySelectorAll('.case').forEach(function(x){x.classList.remove('sel')});el.classList.add('sel');
+var c=D.filter(function(x){return x.id===el.dataset.id})[0];
+info.innerHTML='<p><b>Claim '+c.id+' · '+c.r+'% risk.</b> Why: '+why(c)+'.<br><span class="small">Typical tracing steps (illustration): check the last scan location, contact the connecting airport with the tag number, search the mishandled and unclaimed bag area, then update the passenger. The model only decides the order. People find the bag.</span></p>';
+}
+demo.addEventListener('click',function(e){var el=e.target.closest('.case');if(el)pick(el)});
+demo.addEventListener('keydown',function(e){if(e.key==='Enter'){var el=e.target.closest('.case');if(el)pick(el)}});
+document.getElementById('runDemo').onclick=function(){ran=true;draw(D.slice().sort(function(a,b){return b.r-a.r}),true);info.innerHTML='<p>Ranked from highest to lowest risk. The team has time for 3, so they start with the top 3. <b>Tap a case</b> to see why.</p>'};
+document.getElementById('resetDemo').onclick=function(){ran=false;draw(D,false);info.innerHTML='<p>Press <b>Run the model</b> to start.</p>'};
+draw(D,false);
+/* full practical */
+var P=[["CLM00060","Karan Oberoi","HYD","Dom",119,2,2,0.7,0],["CLM00248","Kabir Ghosh","DEL","Intl",116,0,0,1.05,0],["CLM00727","Rajat Saxena","AMD","Intl",0,3,1,0.0,1],["CLM00754","Isha Chauhan","CCU","Dom",0,2,0,0.68,0],["CLM00807","Vivek Oberoi","BLR","Dom",0,0,0,0.6,0],["CLM00890","Sana Chopra","BLR","Dom",30,0,0,0.07,1],["CLM00914","Zoya Desai","HYD","Dom",101,0,1,0.15,0],["CLM00928","Riya Banerjee","HYD","Intl",0,3,2,0.87,1],["CLM00940","Komal Malhotra","BOM","Dom",0,2,2,0.12,1],["CLM01168","Rishi Desai","DEL","Dom",108,0,2,0.3,0],["CLM01264","Mohit Rao","BLR","Intl",0,2,0,1.57,0],["CLM01405","Rohan Patel","AMD","Dom",129,1,1,0.48,0],["CLM01427","Esha Rao","CCU","Dom",52,0,1,1.3,1],["CLM01519","Meera Banerjee","HYD","Dom",72,0,0,0.0,0],["CLM01568","Nikhil Qureshi","BOM","Dom",48,2,1,0.72,1],["CLM01579","Yash Gupta","BLR","Dom",0,0,1,0.0,0],["CLM01783","Om Rathod","PNQ","Intl",0,1,0,1.27,0],["CLM01786","Vihaan Pillai","HYD","Intl",35,1,0,0.58,1],["CLM01866","Jatin Lal","HYD","Dom",32,0,0,0.0,1],["CLM01958","Ankit Iyer","MAA","Dom",0,0,0,0.37,0]];
+var W={b:-1.72,cr:1.537,g:0.775,w:0.658,d:0.332,i:0.606},WX=['normal','moderate','severe'],AP={AMD:'Ahmedabad',DEL:'Delhi',BOM:'Mumbai',BLR:'Bengaluru',HYD:'Hyderabad',MAA:'Chennai',CCU:'Kolkata',PNQ:'Pune'};
+function sc(r){var cr=(r[4]>0&&r[4]<55)?1:0,it=r[3]==='Intl'?1:0;return 1/(1+Math.exp(-(W.b+W.cr*cr+W.g*r[5]+W.w*r[6]+W.d*r[7]+W.i*it)))}
+function why(r){var a=[];if(r[4]>0&&r[4]<55)a.push('short connection ('+r[4]+' min)');if(r[5])a.push(r[5]+' scan gap'+(r[5]>1?'s':''));if(r[6])a.push(WX[r[6]]+' weather');if(r[7]>=1)a.push(r[7].toFixed(1)+' h arrival delay');if(r[3]==='Intl')a.push('international route');return a.length?a.join(', '):'no warning signs'}
+var pout=document.getElementById('pout'),pcon=document.getElementById('pcon'),pcap=document.getElementById('pcap');
+function before(){pout.innerHTML='<div class="wrap2"><table class="t s"><thead><tr><th>Passenger</th><th>Airport</th><th>Warning signs</th></tr></thead><tbody>'+P.map(function(r){return '<tr style="cursor:default"><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td><td>'+why(r)+'</td></tr>'}).join('')+'</tbody></table></div>'}
+function run(){
+var n=+pcap.value,L=P.slice().sort(function(a,b){return sc(b)-sc(a)}),hits=L.slice(0,n).reduce(function(a,r){return a+r[8]},0);
+pout.innerHTML='<h3 style="margin:14px 0 4px">Search these '+n+' bags today</h3>'+L.slice(0,n).map(function(r,i){return '<div class="pr '+(r[8]?'hit':'miss')+'" style="animation-delay:'+(i*0.12)+'s"><div class="rk">'+(i+1)+'</div><div><b>'+r[1]+'</b> \u00b7 '+AP[r[2]]+' ('+r[2]+')<br><b>'+(i===0?'Search this bag first':'Search this bag number '+(i+1))+'.</b><br><small>Why: '+why(r)+'</small><span class="rl"><br>'+(r[8]?'<span class="ok2">\u2713 Really lost. The program was right.</span>':'<span class="no2">\u2717 Bag was really found. The program was wrong here.</span>')+'</span></div><div class="pc">'+Math.round(sc(r)*100)+'%</div></div>'}).join('')+'<p class="small" style="margin-top:12px"><b>Later ('+(P.length-n)+' claims):</b> '+L.slice(n).map(function(r){return r[1]+' ('+Math.round(sc(r)*100)+'%)'}).join(', ')+'</p><div class="pchk rl"><p><b>Reality check:</b> '+hits+' of the '+n+' bags we flagged were really lost ('+Math.round(hits/n*100)+'%). If we had picked '+n+' bags at random from these '+P.length+', we would expect only about '+(n*P.reduce(function(a,r){return a+r[8]},0)/P.length).toFixed(1)+' lost bags. So the program chooses better than guessing.</p></div>';
+pout.classList.remove('show');document.getElementById('pchk').disabled=false;
+pcon.textContent=['> '+P.length+' open claims loaded (every passenger name is different)','> team can check '+n+' bags today','> ranked all claims by risk, highest first','> cost today: '+n+' x Rs 350 = Rs '+(n*350).toLocaleString('en-IN'),'> done. The team searches the bags in this order.'].join('\n');
+}
+document.getElementById('prun').onclick=run;
+document.getElementById('pchk').onclick=function(){pout.classList.add('show')};
+document.getElementById('preset').onclick=function(){before();pout.classList.remove('show');document.getElementById('pchk').disabled=true;pcon.textContent='> Press Run program to start.'};
+pcap.onchange=function(){if(pcon.textContent.indexOf('done')>-1)run()};
+before();
+/* cost */
+var st=document.getElementById('strip'),b='';
+for(var i=0;i<60;i++){var hgt=Math.round(100*Math.pow(1-i/66,2.2));b+='<i style="height:'+hgt+'%"></i>'}
+st.innerHTML=b;
+var bars=st.children,cap=document.getElementById('cap');
+function fmt(n){return '₹'+n.toLocaleString('en-IN')}
+function upd(){
+var n=+cap.value,k=Math.round(n/300*60);
+document.getElementById('n').textContent=n;
+for(var i=0;i<bars.length;i++)bars[i].classList.toggle('pick',i<k);
+var c=n*350;
+document.getElementById('cost').textContent=fmt(c);
+document.getElementById('be').textContent=Math.ceil(c/3000);
+}
+cap.oninput=upd;upd();
+})();
+</script>
+</body>
+</html>
